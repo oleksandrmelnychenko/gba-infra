@@ -3,8 +3,8 @@
 SQL_CONTAINER="${SQL_CONTAINER:-gba-dev-gba-mssql-1}"
 SERVER_IDENTITY="${SERVER_IDENTITY:-01934d77f334}"
 QA_MARKER_NAME="GbaQaStandDb"
-QA_DATABASES=(ConcordDb_V5_QA ConcordIdentityDb_QA ConcordDb_Data_QA GbaVehicleRegistry_QA)
-QA_SOURCES=(ConcordDb_V5 ConcordIdentityDb ConcordDb_Data GbaVehicleRegistry)
+QA_DATABASES=(ConcordDb_V5_QA ConcordIdentityDb_QA GbaVehicleRegistry_QA)
+QA_SOURCES=(ConcordDb_V5 ConcordIdentityDb GbaVehicleRegistry)
 QA_COMPOSE_PROJECT="gba-qa"
 QA_BACKEND_CONTAINERS=(data-concord-qa data-analytics-qa)
 QA_STATE_DIR="${QA_STATE_DIR:-/private/gba-qa}"

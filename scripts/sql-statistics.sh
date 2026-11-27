@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 CONTAINER=${GBA_MSSQL_CONTAINER:?set GBA_MSSQL_CONTAINER}
-DATABASES=${GBA_MSSQL_DATABASES:-ConcordDb_V5 ConcordDb_Data}
+DATABASES=${GBA_MSSQL_DATABASES:-ConcordDb_V5}
 SQLCMD=/opt/mssql-tools18/bin/sqlcmd
 
 if ! docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null | grep -qx true; then

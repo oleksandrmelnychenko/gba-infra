@@ -25,7 +25,6 @@ SECRETS = (
     "ConnectionStrings__AmgOneCConnectionString",
     "ConnectionStrings__FenixOneCConnectionString",
     "ConnectionStrings__LocalConnectionString",
-    "ConnectionStrings__LocalConnectionStringDataAnalitic",
     "ConnectionStrings__LocalIdentityConnectionString",
     "ConnectionStrings__RemoteConnectionString",
     "ConnectionStrings__RemoteIdentityConnectionString",

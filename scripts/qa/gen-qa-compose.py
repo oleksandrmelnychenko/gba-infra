@@ -12,13 +12,11 @@ OUTPUT = STATE_DIR / 'qa-compose.private.json'
 
 DATABASE_RENAMES = {
     'ConcordDb_V5': 'ConcordDb_V5_QA',
-    'ConcordDb_Data': 'ConcordDb_Data_QA',
     'ConcordIdentityDb': 'ConcordIdentityDb',
     'GbaVehicleRegistry': 'GbaVehicleRegistry_QA',
 }
 LOCAL_CONNECTION_TARGETS = {
     'ConnectionStrings:LocalConnectionString',
-    'ConnectionStrings:LocalConnectionStringDataAnalitic',
     'ConnectionStrings:LocalIdentityConnectionString',
     'ConnectionStrings:VehicleRegistryConnectionString',
 }

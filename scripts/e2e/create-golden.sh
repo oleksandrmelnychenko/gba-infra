@@ -146,8 +146,6 @@ done
 restore_from_bak "ConcordDb_V5" "ConcordDb_V5_E2E" "$V5_BAK"
 restore_from_bak "ConcordIdentityDb" "ConcordIdentityDb_E2E" "$IDENTITY_BAK"
 
-data_bak="$(backup_copy_only "ConcordDb_Data" | tail -n 1)"
-restore_from_bak "ConcordDb_Data" "ConcordDb_Data_E2E" "$data_bak"
 vr_bak="$(backup_copy_only "GbaVehicleRegistry" | tail -n 1)"
 restore_from_bak "GbaVehicleRegistry" "GbaVehicleRegistry_E2E" "$vr_bak"
 

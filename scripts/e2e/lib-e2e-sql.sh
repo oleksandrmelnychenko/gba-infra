@@ -3,8 +3,8 @@
 SQL_CONTAINER="${SQL_CONTAINER:-gba-dev-gba-mssql-1}"
 SERVER_IDENTITY="${SERVER_IDENTITY:-01934d77f334}"
 MARKER_NAME="GbaE2EStandDb"
-E2E_DATABASES=(ConcordDb_V5_E2E ConcordIdentityDb_E2E ConcordDb_Data_E2E GbaVehicleRegistry_E2E)
-E2E_SOURCES=(ConcordDb_V5 ConcordIdentityDb ConcordDb_Data GbaVehicleRegistry)
+E2E_DATABASES=(ConcordDb_V5_E2E ConcordIdentityDb_E2E GbaVehicleRegistry_E2E)
+E2E_SOURCES=(ConcordDb_V5 ConcordIdentityDb GbaVehicleRegistry)
 E2E_COMPOSE_PROJECT="gba-e2e"
 E2E_BACKEND_SERVICES=(data-concord-e2e data-analytics-e2e)
 E2E_STAND_LOCK_FILE="${E2E_STAND_LOCK_FILE:-/var/lock/gba-e2e-stand.lock}"

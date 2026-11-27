@@ -7,7 +7,6 @@ DST_DIR="$INFRA_ROOT/secrets/e2e"
 
 declare -A REWRITES=(
   [ConnectionStrings__LocalConnectionString]="ConcordDb_V5:ConcordDb_V5_E2E"
-  [ConnectionStrings__LocalConnectionStringDataAnalitic]="ConcordDb_Data:ConcordDb_Data_E2E"
   [ConnectionStrings__LocalIdentityConnectionString]="ConcordIdentityDb:ConcordIdentityDb_E2E"
   [ConnectionStrings__VehicleRegistryConnectionString]="GbaVehicleRegistry:GbaVehicleRegistry_E2E"
 )

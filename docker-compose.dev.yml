@@ -293,8 +293,6 @@ secrets:
     file: ./secrets/dev/ConnectionStrings__LocalConnectionString
   ConnectionStrings__LocalIdentityConnectionString:
     file: ./secrets/dev/ConnectionStrings__LocalIdentityConnectionString
-  ConnectionStrings__LocalConnectionStringDataAnalitic:
-    file: ./secrets/dev/ConnectionStrings__LocalConnectionStringDataAnalitic
   ConnectionStrings__RemoteConnectionString:
     file: ./secrets/dev/ConnectionStrings__RemoteConnectionString
   ConnectionStrings__RemoteIdentityConnectionString:

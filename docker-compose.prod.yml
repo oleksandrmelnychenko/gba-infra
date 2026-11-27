@@ -39,8 +39,6 @@ services:
     secrets: !override
       - source: ConnectionStrings__LocalConnectionString
         target: ConnectionStrings:LocalConnectionString
-      - source: ConnectionStrings__LocalConnectionStringDataAnalitic
-        target: ConnectionStrings:LocalConnectionStringDataAnalitic
       - source: ConnectionStrings__LocalIdentityConnectionString
         target: ConnectionStrings:LocalIdentityConnectionString
       - source: Security__JwtKey
@@ -72,8 +70,6 @@ services:
     secrets: !override
       - source: ConnectionStrings__LocalConnectionString
         target: ConnectionStrings:LocalConnectionString
-      - source: ConnectionStrings__LocalConnectionStringDataAnalitic
-        target: ConnectionStrings:LocalConnectionStringDataAnalitic
       - source: ConnectionStrings__LocalIdentityConnectionString
         target: ConnectionStrings:LocalIdentityConnectionString
       - source: Security__JwtKey
@@ -170,8 +166,6 @@ secrets:
     file: ./secrets/prod/ConnectionStrings__LocalConnectionString
   ConnectionStrings__LocalIdentityConnectionString:
     file: ./secrets/prod/ConnectionStrings__LocalIdentityConnectionString
-  ConnectionStrings__LocalConnectionStringDataAnalitic:
-    file: ./secrets/prod/ConnectionStrings__LocalConnectionStringDataAnalitic
   ConnectionStrings__RemoteConnectionString:
     file: ./secrets/prod/ConnectionStrings__RemoteConnectionString
   ConnectionStrings__RemoteIdentityConnectionString:

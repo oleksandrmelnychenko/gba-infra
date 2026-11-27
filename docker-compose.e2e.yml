@@ -48,8 +48,6 @@ services:
     secrets:
       - source: ConnectionStrings__LocalConnectionString
         target: ConnectionStrings:LocalConnectionString
-      - source: ConnectionStrings__LocalConnectionStringDataAnalitic
-        target: ConnectionStrings:LocalConnectionStringDataAnalitic
       - source: ConnectionStrings__LocalIdentityConnectionString
         target: ConnectionStrings:LocalIdentityConnectionString
       - source: ConnectionStrings__VehicleRegistryConnectionString
@@ -107,8 +105,6 @@ services:
     secrets:
       - source: ConnectionStrings__LocalConnectionString
         target: ConnectionStrings:LocalConnectionString
-      - source: ConnectionStrings__LocalConnectionStringDataAnalitic
-        target: ConnectionStrings:LocalConnectionStringDataAnalitic
       - source: ConnectionStrings__LocalIdentityConnectionString
         target: ConnectionStrings:LocalIdentityConnectionString
       - source: Security__JwtKey
@@ -158,8 +154,6 @@ services:
 secrets:
   ConnectionStrings__LocalConnectionString:
     file: ./secrets/e2e/ConnectionStrings__LocalConnectionString
-  ConnectionStrings__LocalConnectionStringDataAnalitic:
-    file: ./secrets/e2e/ConnectionStrings__LocalConnectionStringDataAnalitic
   ConnectionStrings__LocalIdentityConnectionString:
     file: ./secrets/e2e/ConnectionStrings__LocalIdentityConnectionString
   ConnectionStrings__VehicleRegistryConnectionString:
