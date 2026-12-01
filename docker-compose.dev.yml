@@ -10,6 +10,11 @@ services:
     restart: unless-stopped
 
   elasticsearch:
+    environment:
+      ES_JAVA_OPTS: "-Xms2g -Xmx2g"
+      node.processors: "8"
+      xpack.ml.enabled: "false"
+    mem_limit: 4g
     ports:
       - "127.0.0.1:9200:9200"
     restart: unless-stopped
