@@ -99,8 +99,7 @@ def verify(products_repo, qa_only=False, check_api=False):
                                        "wrongEnvironmentRejected": True, "sql": dict(actual)})
             if check_api:
                 container = helper.api_container(environment)
-                values = json.loads(subprocess.check_output(["docker", "inspect", "--format", "{{json .Config.Env}}", container], text=True))
-                environment_vars = dict(value.split("=", 1) for value in values if "=" in value)
+                environment_vars = helper.container_configuration(container)
                 result[environment]["apiConfiguration"] = validate_proxy_environment(environment_vars, environment, port, config.internal_api_key)
         if result["dev"]["pid"] == result["qa"]["pid"] or configs["dev"].internal_api_key == configs["qa"].internal_api_key:
             raise RuntimeError("Products environments must have independent processes and API keys")

@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 
 import mongomock
@@ -61,6 +62,26 @@ class NbaIsolationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify.mongo_probe(client.gba_nba, client.gba_nba)
         self.assertEqual([], client.gba_nba.list_collection_names())
+
+    def test_effective_container_configuration_reads_key_per_file_secrets_and_rejects_conflict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            secret_file = Path(tmp) / 'nba_api_key'
+            secret_file.write_text('secret-from-file\n', encoding='utf-8')
+            mounts = [{'Destination': '/run/secrets/GbaNbaApi:ApiKey', 'Source': str(secret_file)}]
+            merged = verify.effective_container_configuration(
+                ['GbaNbaApi__Url=http://host.docker.internal:8002', 'GbaNbaApi__SourceEnvironment=dev'],
+                mounts,
+            )
+            self.assertTrue(all(
+                verify.validate_proxy_environment(merged, 'dev', 8002, 'secret-from-file').values()
+            ))
+            with self.assertRaises(ValueError) as error:
+                verify.effective_container_configuration(
+                    ['GbaNbaApi__ApiKey=conflicting-inline-secret'],
+                    mounts,
+                )
+            self.assertNotIn('secret-from-file', str(error.exception))
+            self.assertNotIn('conflicting-inline-secret', str(error.exception))
 
 
 if __name__ == '__main__':

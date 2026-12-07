@@ -77,10 +77,33 @@ def validate_proxy_environment(environment, expected_environment, port, api_key)
     return {'urlMatches': True, 'sourceEnvironmentMatches': True, 'apiKeyMatches': True}
 
 
-def proxy_configuration(container, expected_environment, port, api_key):
-    values = json.loads(subprocess.check_output(
-        ['docker', 'inspect', '--format', '{{json .Config.Env}}', container], text=True))
+def effective_container_configuration(values, mounts=()):
+    """Build effective .NET configuration from container env plus /run/secrets key-per-file mounts."""
     environment = dict(value.split('=', 1) for value in values if '=' in value)
+    for mount in mounts:
+        destination = mount.get('Destination') or ''
+        source = mount.get('Source') or ''
+        if destination.startswith('/run/secrets/') and source:
+            secret_key = destination[len('/run/secrets/'):].replace(':', '__')
+            if secret_key:
+                secret_value = Path(source).read_text(encoding='utf-8').strip()
+                existing = environment.get(secret_key, '')
+                if existing and not secrets.compare_digest(existing, secret_value):
+                    raise ValueError(f'Conflicting env and /run/secrets configuration for {secret_key}')
+                environment[secret_key] = secret_value
+    return environment
+
+
+def container_configuration(container):
+    inspected = json.loads(subprocess.check_output(['docker', 'inspect', container], text=True))[0]
+    return effective_container_configuration(
+        inspected.get('Config', {}).get('Env') or (),
+        inspected.get('Mounts') or (),
+    )
+
+
+def proxy_configuration(container, expected_environment, port, api_key):
+    environment = container_configuration(container)
     return validate_proxy_environment(environment, expected_environment, port, api_key)
 
 
