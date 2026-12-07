@@ -14,6 +14,11 @@ services:
     restart: always
 
   elasticsearch:
+    environment:
+      ES_JAVA_OPTS: "-Xms2g -Xmx2g"
+      node.processors: "8"
+      xpack.ml.enabled: "false"
+    mem_limit: 4g
     restart: always
 
   data-concord:
@@ -31,16 +36,47 @@ services:
       ShopAuth__AcceptLegacySharedTokens: "false"
       GBA_CRM_SERVER_URL: "https://api.${PROD_DOMAIN}"
       GBA_ECOMMERCE_CLIENT_URL: "https://shop.${PROD_DOMAIN}"
+      RecommendationApi__Url: "${RECOMMENDATION_API_URL:-http://host.docker.internal:8000}"
+      RecommendationApi__TimeoutSeconds: "${RECOMMENDATION_API_TIMEOUT_SECONDS:-120}"
+      ProcurementApi__Url: "${PROCUREMENT_API_URL:-http://host.docker.internal:8001}"
+      ProcurementApi__TimeoutSeconds: "${PROCUREMENT_API_TIMEOUT_SECONDS:-120}"
+      GbaNbaApi__Url: "${GBA_NBA_API_URL:-http://host.docker.internal:8002}"
+      GbaNbaApi__TimeoutSeconds: "${GBA_NBA_API_TIMEOUT_SECONDS:-120}"
+      GbaNbaApi__SourceEnvironment: "prod"
+      SolvencyApi__Url: "${SOLVENCY_API_URL:-http://host.docker.internal:8003}"
+      SolvencyApi__TimeoutSeconds: "${SOLVENCY_API_TIMEOUT_SECONDS:-30}"
+      PricingApi__Url: "${PRICING_API_URL:-http://host.docker.internal:8004}"
+      PricingApi__TimeoutSeconds: "${PRICING_API_TIMEOUT_SECONDS:-240}"
+      ProductsApi__Url: "${PRODUCTS_API_URL:-http://host.docker.internal:8005}"
+      ProductsApi__TimeoutSeconds: "${PRODUCTS_API_TIMEOUT_SECONDS:-60}"
+      ProductsApi__SourceEnvironment: "prod"
       ForecastApi__Url: "${FORECAST_API_URL:-http://host.docker.internal:8006}"
-      ForecastApi__ApiKey: "${FORECAST_API_KEY:?FORECAST_API_KEY is required for sales prediction}"
       ForecastApi__TimeoutSeconds: "${FORECAST_API_TIMEOUT_SECONDS:-30}"
+      OneCExport__Environment: "prod"
+      GBA_LIBREOFFICE_POOL_ENABLED: "true"
+      GBA_AI_FLEET_STATE_DIRECTORY: "/app/AiFleet"
+      DataSync__ImportedDocumentResponsibleUserNetUid: "${DATASYNC_IMPORTED_DOCUMENT_RESPONSIBLE_USER_NET_UID:-37E979EB-A58D-4BEB-994B-121B119844ED}"
+      DataSync__ImportedDocumentUnmatchedResponsibleUserNetUid: "${DATASYNC_IMPORTED_DOCUMENT_UNMATCHED_RESPONSIBLE_USER_NET_UID:-123E9F21-D726-49CB-BAD9-ECDEDC0E4D3F}"
+      DataSync__FenixClientCataloguePageSize: "512"
+      DataSync__FenixReturnItemCaptureBatchSize: "64"
       Security__CorsOrigins__0: "https://crm.${PROD_DOMAIN}"
       Security__CorsOrigins__1: "https://shop.${PROD_DOMAIN}"
+      Security__CorsOrigins__2: "https://console.${PROD_DOMAIN}"
     secrets: !override
       - source: ConnectionStrings__LocalConnectionString
         target: ConnectionStrings:LocalConnectionString
       - source: ConnectionStrings__LocalIdentityConnectionString
         target: ConnectionStrings:LocalIdentityConnectionString
+      - source: ConnectionStrings__VehicleRegistryConnectionString
+        target: ConnectionStrings:VehicleRegistryConnectionString
+      - source: ConnectionStrings__FenixOneCConnectionString
+        target: ConnectionStrings:FenixOneCConnectionString
+      - source: ConnectionStrings__AmgOneCConnectionString
+        target: ConnectionStrings:AmgOneCConnectionString
+      - source: ConnectionStrings__FenixOneCReadOnlyConnectionString
+        target: ConnectionStrings:FenixOneCReadOnlyConnectionString
+      - source: ConnectionStrings__AmgOneCReadOnlyConnectionString
+        target: ConnectionStrings:AmgOneCReadOnlyConnectionString
       - source: Security__JwtKey
         target: Security:JwtKey
       - source: Security__JwtPrivateKey
@@ -49,6 +85,20 @@ services:
         target: ShopAuth:JwtKey
       - source: EcommerceInternalAuth__ApiKey
         target: EcommerceInternalAuth:ApiKey
+      - source: RecommendationApi__ApiKey
+        target: RecommendationApi:ApiKey
+      - source: ProcurementApi__ApiKey
+        target: ProcurementApi:ApiKey
+      - source: GbaNbaApi__ApiKey
+        target: GbaNbaApi:ApiKey
+      - source: SolvencyApi__ApiKey
+        target: SolvencyApi:ApiKey
+      - source: PricingApi__ApiKey
+        target: PricingApi:ApiKey
+      - source: ProductsApi__ApiKey
+        target: ProductsApi:ApiKey
+      - source: ForecastApi__ApiKey
+        target: ForecastApi:ApiKey
     volumes:
       - data-concord-logs:/app/Logs
       - data-concord-data:/app/Data
@@ -59,6 +109,13 @@ services:
   data-analytics:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      SalesSupplierProfitProjection__Enabled: "${SALES_SUPPLIER_PROFIT_PROJECTION_ENABLED:-true}"
+      SalesSupplierProfitProjection__BackfillEnabled: "${SALES_SUPPLIER_PROFIT_PROJECTION_BACKFILL_ENABLED:-true}"
+      SalesSupplierProfitProjection__ReadEnabled: "${SALES_SUPPLIER_PROFIT_PROJECTION_READ_ENABLED:-true}"
+      StockPeriodAnchors__Enabled: "${STOCK_PERIOD_ANCHORS_ENABLED:-true}"
+      StockPeriodAnchors__BackfillEnabled: "${STOCK_PERIOD_ANCHORS_BACKFILL_ENABLED:-true}"
+      StockPeriodAnchors__ReadEnabled: "${STOCK_PERIOD_ANCHORS_READ_ENABLED:-true}"
+      GBA_LIBREOFFICE_POOL_ENABLED: "true"
       Security__JwtIssuer: "ConcordCRM"
       Security__JwtAudience: "https://api.${PROD_DOMAIN}/"
       Security__AcceptLegacyHs256Tokens: "${GBA_ACCEPT_LEGACY_HS256_TOKENS:-false}"
@@ -67,6 +124,7 @@ services:
       ShopAuth__AcceptLegacySharedTokens: "false"
       Security__CorsOrigins__0: "https://crm.${PROD_DOMAIN}"
       Security__CorsOrigins__1: "https://shop.${PROD_DOMAIN}"
+      Security__CorsOrigins__2: "https://console.${PROD_DOMAIN}"
     secrets: !override
       - source: ConnectionStrings__LocalConnectionString
         target: ConnectionStrings:LocalConnectionString
@@ -78,8 +136,11 @@ services:
         target: Security:JwtPublicKey
       - source: ShopAuth__JwtKey
         target: ShopAuth:JwtKey
+      - source: ProcureCostInternalAuth__ApiKey
+        target: ProcureCostInternalAuth:ApiKey
     volumes:
       - data-analytics-logs:/app/Logs
+      - data-analytics-data:/app/Data
       - aspnet-dataprotection-keys:/root/.aspnet/DataProtection-Keys
     restart: always
 
@@ -92,12 +153,18 @@ services:
       GbaServerAuth__JwtAudience: "https://api.${PROD_DOMAIN}/"
       Security__CorsOrigins__0: "https://shop.${PROD_DOMAIN}"
       Security__CorsOrigins__1: "https://crm.${PROD_DOMAIN}"
+      Security__CorsOrigins__2: "https://console.${PROD_DOMAIN}"
     restart: always
 
   gba-client:
     environment:
       SERVER_URL: "https://api.${PROD_DOMAIN}/"
       SERVER_URL_V2: "https://analytics.${PROD_DOMAIN}/"
+    restart: always
+
+  gba-console:
+    environment:
+      GBA_QA_ENABLED: "false"
     restart: always
 
   gba-ecommerce:
@@ -108,6 +175,7 @@ services:
         NEXT_PUBLIC_API_BASE_URL: "https://ecom-api.${PROD_DOMAIN}"
         NEXT_PUBLIC_SITE_URL: "https://shop.${PROD_DOMAIN}"
         NEXT_PUBLIC_BASE_URL: "https://shop.${PROD_DOMAIN}"
+        NEXT_PUBLIC_STATIC_BASE_URL: "https://api.${PROD_DOMAIN}"
     environment:
       API_BASE_URL: "http://gba-ecommerce-api:62506"
       API_HISTORY_URL: "http://data-analytics:35982"
@@ -115,14 +183,28 @@ services:
       NEXT_PUBLIC_API_BASE_URL: "https://ecom-api.${PROD_DOMAIN}"
       NEXT_PUBLIC_SITE_URL: "https://shop.${PROD_DOMAIN}"
       NEXT_PUBLIC_BASE_URL: "https://shop.${PROD_DOMAIN}"
+      NEXT_PUBLIC_STATIC_BASE_URL: "https://api.${PROD_DOMAIN}"
+      APP_ALLOWED_ORIGINS: "https://shop.${PROD_DOMAIN}"
+      RATE_LIMIT_CLIENT_IP_HEADER: "x-forwarded-for"
       # Guests may decode only the retail price selected by the ecommerce API.
       PRICE_VISIBILITY: "public"
+      IMAGE_SEARCH_MODEL: "${IMAGE_SEARCH_MODEL:-claude-sonnet-5}"
       AUTH_JWT_ALGORITHM: "HS256"
       AUTH_JWT_ISSUER: "GbaShop"
       AUTH_JWT_AUDIENCE: "GbaShop"
     secrets:
       - source: ShopAuth__JwtKey
         target: StorefrontAuthSecret
+      - source: Security__PriceEncryptionKey
+        target: StorefrontPriceEncryptionKey
+      - source: Security__PriceEncryptionIV
+        target: StorefrontPriceEncryptionIV
+      - source: Storefront__PriceTokenSecret
+        target: StorefrontPriceTokenSecret
+      - source: Anthropic__ApiKey
+        target: AnthropicApiKey
+      - source: EcommerceInternalAuth__ApiKey
+        target: EcommerceInternalApiKey
     group_add:
       - "1654"
     command:
@@ -130,6 +212,11 @@ services:
       - -ec
       - |
         export AUTH_SECRET="$$(cat /run/secrets/StorefrontAuthSecret)"
+        export PRICE_KEY="$$(cat /run/secrets/StorefrontPriceEncryptionKey)"
+        export PRICE_IV="$$(cat /run/secrets/StorefrontPriceEncryptionIV)"
+        export PRICE_TOKEN_SECRET="$$(cat /run/secrets/StorefrontPriceTokenSecret)"
+        export ANTHROPIC_API_KEY="$$(cat /run/secrets/AnthropicApiKey)"
+        export GBA_INTERNAL_API_KEY="$$(cat /run/secrets/EcommerceInternalApiKey)"
         exec node server.js
     restart: always
 
@@ -149,6 +236,7 @@ services:
       - caddy-config:/config
     depends_on:
       - gba-client
+      - gba-console
       - gba-ecommerce
       - data-concord
       - data-analytics
@@ -166,10 +254,20 @@ secrets:
     file: ./secrets/prod/ConnectionStrings__LocalConnectionString
   ConnectionStrings__LocalIdentityConnectionString:
     file: ./secrets/prod/ConnectionStrings__LocalIdentityConnectionString
+  ConnectionStrings__VehicleRegistryConnectionString:
+    file: ./secrets/prod/ConnectionStrings__VehicleRegistryConnectionString
   ConnectionStrings__RemoteConnectionString:
     file: ./secrets/prod/ConnectionStrings__RemoteConnectionString
   ConnectionStrings__RemoteIdentityConnectionString:
     file: ./secrets/prod/ConnectionStrings__RemoteIdentityConnectionString
+  ConnectionStrings__FenixOneCConnectionString:
+    file: ./secrets/prod/ConnectionStrings__FenixOneCConnectionString
+  ConnectionStrings__AmgOneCConnectionString:
+    file: ./secrets/prod/ConnectionStrings__AmgOneCConnectionString
+  ConnectionStrings__FenixOneCReadOnlyConnectionString:
+    file: ./secrets/prod/ConnectionStrings__FenixOneCReadOnlyConnectionString
+  ConnectionStrings__AmgOneCReadOnlyConnectionString:
+    file: ./secrets/prod/ConnectionStrings__AmgOneCReadOnlyConnectionString
   Security__JwtKey:
     file: ./secrets/prod/Security__JwtKey
   Security__JwtPrivateKey:
@@ -188,6 +286,26 @@ secrets:
     file: ./secrets/prod/Elasticsearch__AppPassword
   EcommerceInternalAuth__ApiKey:
     file: ./secrets/prod/EcommerceInternalAuth__ApiKey
+  Anthropic__ApiKey:
+    file: ./secrets/prod/Anthropic__ApiKey
+  Storefront__PriceTokenSecret:
+    file: ./secrets/prod/Storefront__PriceTokenSecret
+  ProcureCostInternalAuth__ApiKey:
+    file: ./secrets/prod/ProcureCostInternalAuth__ApiKey
+  RecommendationApi__ApiKey:
+    file: ./secrets/prod/RecommendationApi__ApiKey
+  ProcurementApi__ApiKey:
+    file: ./secrets/prod/ProcurementApi__ApiKey
+  GbaNbaApi__ApiKey:
+    file: ./secrets/prod/GbaNbaApi__ApiKey
+  SolvencyApi__ApiKey:
+    file: ./secrets/prod/SolvencyApi__ApiKey
+  PricingApi__ApiKey:
+    file: ./secrets/prod/PricingApi__ApiKey
+  ProductsApi__ApiKey:
+    file: ./secrets/prod/ProductsApi__ApiKey
+  ForecastApi__ApiKey:
+    file: ./secrets/prod/ForecastApi__ApiKey
 
 volumes:
   mssql-data:
@@ -198,4 +316,5 @@ volumes:
   data-concord-data:
   data-concord-images:
   data-analytics-logs:
+  data-analytics-data:
   aspnet-dataprotection-keys:

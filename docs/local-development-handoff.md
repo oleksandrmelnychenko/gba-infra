@@ -63,8 +63,8 @@ Connect from the host with the `sa` password stored in `.env.dev`:
 Server=127.0.0.1,1433;Database=ConcordDb_V5;User Id=sa;Password=<SQL_SA_PASSWORD>;Encrypt=False;TrustServerCertificate=True
 ```
 
-The local stack uses four databases: `ConcordDb_V5`, `ConcordDb_Data`,
-`ConcordIdentityDb`, and `VehicleRegistryDb`. Change only the `Database` value
+The local stack uses three databases: `ConcordDb_V5`,
+`ConcordIdentityDb`, and `GbaVehicleRegistry`. Change only the `Database` value
 to connect to another one. Applications running inside Compose use
 `Server=gba-mssql,1433`; host tools such as SSMS, Azure Data Studio, DataGrip,
 or `sqlcmd` use `127.0.0.1,1433`.

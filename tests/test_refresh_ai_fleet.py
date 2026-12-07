@@ -774,7 +774,8 @@ def test_after_sync_light_run_forces_the_calendar_day_since_it_finished(tmp_path
     night = sync_result(tmp_path / "night.json", finished_at="2026-11-15T02:45:00+02:00")
     plan, _ = refresh.after_sync_plan(night, datetime(2026, 11, 15, 2, 46, tzinfo=ZoneInfo("Europe/Kyiv")))
     assert plan["day"] == "2026-11-15"
-    with patch.object(refresh, "run", return_value=0) as run:
+    with patch.object(refresh, "allowed_cycle_dates", return_value=("2026-11-15",)), \
+            patch.object(refresh, "run", return_value=0) as run:
         assert refresh.main(["--after-sync", str(latest), "--wait-sync", "21600", "--wait-lock", "21600",
                              "--state-dir", str(tmp_path / "state")]) == 0
     call = run.call_args.kwargs

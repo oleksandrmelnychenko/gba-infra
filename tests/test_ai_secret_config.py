@@ -16,23 +16,33 @@ AI_SECRETS = {
 
 
 class AiSecretConfigTests(unittest.TestCase):
-    def test_dev_and_e2e_mount_ai_keys_as_files_not_environment_values(self):
-        for compose_name in ("docker-compose.dev.yml", "docker-compose.e2e.yml"):
+    def test_all_overlays_mount_ai_keys_as_files_not_environment_values(self):
+        overlays = (
+            ("docker-compose.dev.yml", "dev"),
+            ("docker-compose.e2e.yml", "dev"),
+            ("docker-compose.prod.yml", "prod"),
+        )
+        for compose_name, secret_env in overlays:
             compose = (ROOT / compose_name).read_text(encoding="utf-8")
-            environment = compose.split("environment:", 1)[1].split("secrets:", 1)[0]
+            concord_section = compose.split("data-concord", 1)[1]
+            environment = concord_section.split("environment:", 1)[1].split("secrets:", 1)[0]
 
             for source, target in AI_SECRETS.items():
                 self.assertNotIn(source, environment, compose_name)
                 self.assertIn(f"source: {source}", compose, compose_name)
                 self.assertIn(f"target: {target}", compose, compose_name)
                 self.assertIn(
-                    f"file: ./secrets/dev/{source}",
+                    f"file: ./secrets/{secret_env}/{source}",
                     compose,
                     compose_name,
                 )
 
     def test_tracked_compose_contains_no_dev_internal_key_literals(self):
-        for compose_name in ("docker-compose.dev.yml", "docker-compose.e2e.yml"):
+        for compose_name in (
+            "docker-compose.dev.yml",
+            "docker-compose.e2e.yml",
+            "docker-compose.prod.yml",
+        ):
             compose = (ROOT / compose_name).read_text(encoding="utf-8")
             self.assertIsNone(
                 re.search(r"[a-z]+_dev_internal_[0-9a-f]+", compose),

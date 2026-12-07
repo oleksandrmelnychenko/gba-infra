@@ -3,6 +3,11 @@ crm.{$PROD_DOMAIN} {
 	reverse_proxy gba-client:80
 }
 
+console.{$PROD_DOMAIN} {
+	tls internal
+	reverse_proxy gba-console:80
+}
+
 shop.{$PROD_DOMAIN} {
 	tls internal
 	reverse_proxy gba-ecommerce:3000

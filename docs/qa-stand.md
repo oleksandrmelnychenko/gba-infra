@@ -14,7 +14,7 @@
 |---|---|
 | `data-concord-qa` | 127.0.0.1:35996, мережа `gba-dev_default`, той самий образ, що й DEV `data-concord` |
 | `data-analytics-qa` | 127.0.0.1:35997, той самий образ, що й DEV `data-analytics` |
-| Бази на `gba-dev-gba-mssql-1` | `ConcordDb_V5_QA`, `ConcordIdentityDb_QA`, `ConcordDb_Data_QA`, `GbaVehicleRegistry_QA`, файли в `/var/opt/mssql/data/qa` |
+| Бази на `gba-dev-gba-mssql-1` | `ConcordDb_V5_QA`, `ConcordIdentityDb_QA`, `GbaVehicleRegistry_QA`, файли в `/var/opt/mssql/data/qa` |
 | Стан і секрети | `/private/gba-qa` (згенерований compose, рядки підключення з `_QA`, файли `/app/Data`, `/app/Images`, `/app/Logs`) |
 | Роутинг | nginx консолі: `map $cookie_gba_env` → `API_QA_PROXY_TARGET` / `API_QA_HISTORY_PROXY_TARGET`; `GBA_QA_ENABLED=true` вмикає перемикач (`/gba-env.json`) |
 
@@ -33,7 +33,7 @@ NBA ізольовано: DEV `gba-nba.service:8002` читає `ConcordDb_V5` �
 
 ## Скрипти (`scripts/qa/`)
 
-- `qa-refresh.sh`: повне оновлення QA з поточного DEV. Зупиняє QA-бекенди, клонує 4 бази, копіює `Data`/`Images` з DEV і запускає бекенди. Усе, що було зроблено в QA, зникає.
+- `qa-refresh.sh`: повне оновлення QA з поточного DEV. Зупиняє QA-бекенди, клонує 3 бази, копіює `Data`/`Images` з DEV і запускає бекенди. Усе, що було зроблено в QA, зникає.
 - `qa-clone.sh`: тільки бази. На кожну базу: COPY_ONLY-бекап з DEV, видалення старої `_QA` (за маркером), відновлення, `RECOVERY SIMPLE`, лог до 1 ГБ, маркер, видалення `.bak`. Відмовляється працювати, якщо лог `ConcordDb_V5` більший за `QA_MAX_SOURCE_LOG_GB` (40): відновлення мусило б занулити такий самий лог. Спочатку стисни лог: `gba-docs/scripts/shrink-dev-v5-log.sh`.
 - `qa-up.sh`: генерує compose з живого DEV compose (`QA_DEV_COMPOSE`) і перестворює QA-бекенди на тих самих образах і конфігурації, з перевизначеннями для QA. **Запускати після кожного деплою DEV-бекенду**, щоб QA йшов на тому ж коді.
 - `gen-qa-compose.py`: генератор для `qa-up.sh`.

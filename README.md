@@ -13,22 +13,24 @@ projects/
 ├── gba-infra/            ← this repo
 ├── gba-server/           ← data.concord (:35981), data.analytics (:35982)
 ├── gba-ecommerce-api/    ← GBA.Ecommerce API (:62506)
-├── gba_client/           ← CRM frontend (:8082)
-└── gba_ecommerce/        ← e-commerce frontend (:8081)
+├── gba_console/          ← GBA Console frontend (:8083)
+├── gba_client/           ← Legacy CRM frontend (:8082)
+└── gba_ecommerce/        ← E-commerce storefront (:8081)
 ```
 
 ## Services
 
 | Service             | Port  | Description                         |
 |---------------------|-------|-------------------------------------|
-| `gba-client`        | 8082  | CRM frontend (React, nginx)         |
-| `gba-ecommerce`     | 8081  | E-commerce frontend (React, nginx)  |
-| `gba-data-concord`  | 35981 | Main API                            |
-| `gba-data-analytics`| 35982 | Analytics / history API             |
+| `gba-console`       | 8083  | GBA Console frontend (React, nginx) |
+| `gba-client`        | 8082  | Legacy CRM frontend (React, nginx)  |
+| `gba-ecommerce`     | 8081  | E-commerce storefront (Next.js)     |
+| `data-concord`      | 35981 | Main API                            |
+| `data-analytics`    | 35982 | Analytics / history / reports API   |
 | `gba-ecommerce-api` | 62506 | E-commerce API                      |
 | `gba-mssql`         | 1433  | SQL Server 2022                     |
-| `gba-typesense`     | 8108  | Search engine                       |
-| `gba-forecast`      | 8006  | Host-run sales forecast service     |
+| `elasticsearch`     | 9200  | Elasticsearch 8.12 product search   |
+| `gba-reco..forecast`| 8000..8006 | Host-run AI fleet (7 services) |
 
 ## Usage
 
@@ -68,13 +70,16 @@ post-sync reconciliation entry points, use
 - The `gba-mssql-data` volume is declared **external** — create it (or run
   SQL Server once) before the first `up`, so database data survives
   `docker compose down`.
-- Databases (`ConcordDb_V5`, `ConcordIdentityDb`, `ConcordDb_Data`) are
-  created by the EF Core migrations in `gba-server` — run those against
+- Databases (`ConcordDb_V5`, `ConcordIdentityDb`, `GbaVehicleRegistry`) are
+  created by the EF Core migrations in `gba-server` (`./scripts/run-concord-migrations-docker.sh`) — run those against
   `gba-mssql` before the APIs can serve real data.
 - Credentials here are for **local development only**.
-- In production, `FORECAST_API_KEY` in `.env.prod` must match
-  `INTERNAL_API_KEY` in `/root/projects/gba-forecast/.env`; otherwise
-  `/sales/prediction/get` returns `503 ai_auth_misconfigured`.
+- In both DEV and PROD, all seven AI service keys (`RecommendationApi__ApiKey`,
+  `ProcurementApi__ApiKey`, `GbaNbaApi__ApiKey`, `SolvencyApi__ApiKey`,
+  `PricingApi__ApiKey`, `ProductsApi__ApiKey`, `ForecastApi__ApiKey`) and
+  `ProcureCostInternalAuth__ApiKey` are mounted as mode-`0600` files under
+  `secrets/<env>/` and must match `INTERNAL_API_KEY` (and purchase-cost key)
+  in the corresponding AI service `.env` files.
 
 ## SQL Server instance settings and statistics maintenance
 
@@ -86,17 +91,17 @@ the before/after numbers are in `gba-docs/db-optimization/results.md`.
 `scripts/sql-instance-settings.sh`): server `MAXDOP 8`, `cost threshold for
 parallelism 50`, `optimize for ad hoc workloads 1`, `max server memory` 32 GB,
 eight tempdb data files pre-sized to 4 GB with 512 MB growth (tempdb log 1 GB),
-and Query Store `READ_WRITE` on `ConcordDb_V5` and `ConcordDb_Data`. Every value
+and Query Store `READ_WRITE` on `ConcordDb_V5`. Every value
 can be overridden through `GBA_SQL_*` variables (see the wrapper). `RECONFIGURE`
 flushes the plan cache, so expect one round of recompiles.
 
-On DEV (`gba-dev-gba-mssql-1`) the wrapper then runs `sql/simple-recovery.sql`:
-`ConcordDb_Data` goes to `RECOVERY SIMPLE`, gets a `CHECKPOINT`, and its log is
-shrunk to 512 MB. DEV takes no log backups (SQL Server Agent is off, and no
-host timer, cron job or script here runs `BACKUP LOG`), so under `FULL` the log
-only grew (`LOG_BACKUP` wait). Applied on DEV 2026-10-19. Other containers skip
-this step unless `GBA_SQL_SIMPLE_RECOVERY_DATABASES` lists databases
-(`GBA_SQL_SIMPLE_RECOVERY_LOG_MB` sets the log size); PROD keeps its recovery
+When `GBA_SQL_SIMPLE_RECOVERY_DATABASES` lists databases, the wrapper then runs
+`sql/simple-recovery.sql`: listed databases go to `RECOVERY SIMPLE`, get a
+`CHECKPOINT`, and have their logs shrunk to `GBA_SQL_SIMPLE_RECOVERY_LOG_MB`
+(default 512 MB). DEV takes no log backups (SQL Server Agent is off, and no
+host timer, cron job or script here runs `BACKUP LOG`), so under `FULL` logs
+only grew (`LOG_BACKUP` wait). Other containers skip this step unless
+`GBA_SQL_SIMPLE_RECOVERY_DATABASES` is set; PROD keeps its recovery
 model.
 
 `max server memory` must leave room for everything else on the host. DEV's
