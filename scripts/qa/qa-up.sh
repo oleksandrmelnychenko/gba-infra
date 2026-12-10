@@ -13,6 +13,16 @@ $(for db in "${QA_DATABASES[@]}"; do qa_db_fence_sql "$db"; done)
 SQL
 
 compose_file="$(python3 "$SCRIPT_DIR/gen-qa-compose.py")"
+if [[ "${1:-}" != "--skip-migrator" ]]; then
+  echo "== migrator (ConcordDb_V5_QA)"
+  (
+    cd "${GBA_SERVER_ROOT:-/root/projects/gba-server}"
+    IMAGE=gba-db-migrator:qa \
+    SECRETS_DIR="$QA_STATE_DIR/secrets" \
+    DOCKER_NETWORK=gba-dev_default \
+    ./scripts/run-concord-migrations-docker.sh
+  )
+fi
 docker compose --project-name "$QA_COMPOSE_PROJECT" -f "$compose_file" up -d --no-build --pull never --force-recreate
 
 deadline=$((SECONDS + 600))
